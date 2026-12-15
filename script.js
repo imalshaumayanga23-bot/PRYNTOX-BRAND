@@ -1,36 +1,12 @@
-const menuToggle = document.getElementById("menuToggle");
-const nav = document.getElementById("nav");
-menuToggle.addEventListener("click", () => nav.classList.toggle("open"));
-nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => nav.classList.remove("open")));
-document.getElementById("year").textContent = new Date().getFullYear();
-
-document.getElementById("orderForm").addEventListener("submit", function (event) {
-  event.preventDefault();
-  const colour = document.querySelector('input[name="colour"]:checked')?.value;
-  const print = document.querySelector('input[name="print"]:checked')?.value;
-  const locations = [...document.querySelectorAll('input[name="location"]:checked')].map(el => el.value);
-  if (!locations.length) {
-    alert("Please select at least one print location: Front or Back.");
-    return;
-  }
-  const name = document.getElementById("customerName").value.trim();
-  const size = document.getElementById("size").value;
-  const material = document.getElementById("material").value;
-  const quantity = document.getElementById("quantity").value;
-  const notes = document.getElementById("notes").value.trim() || "Not specified";
-  const message = [
-    "Hello PRYNTOX! I would like to place a custom shirt order.",
-    "",
-    `Name: ${name}`,
-    `Shirt colour: ${colour}`,
-    `Size: ${size}`,
-    `Material: ${material}`,
-    `Print size: ${print}`,
-    `Print location: ${locations.join(" + ")}`,
-    `Quantity: ${quantity}`,
-    `Extra details: ${notes}`,
-    "",
-    "Please let me know the price and availability. Thank you!"
-  ].join("\n");
-  window.open(`https://wa.me/94788703868?text=${encodeURIComponent(message)}`, "_blank", "noopener");
-});
+const intro=document.getElementById('intro'),bar=document.getElementById('loadBar'),pct=document.getElementById('loadPercent');let progress=0;const loader=setInterval(()=>{progress=Math.min(100,progress+Math.ceil(Math.random()*8));bar.style.width=progress+'%';pct.textContent=String(progress).padStart(2,'0')+'%';if(progress>=100){clearInterval(loader);setTimeout(()=>intro.classList.add('done'),450)}},95);
+const gallery=document.getElementById('gallery');
+// 20 curated fashion photographs, displayed as 100 inspiration cards with varied crops.
+const photos=['photo-1529139574466-a303027c1d8b','photo-1515886657613-9f3515b0c78f','photo-1523398002811-999ca8dec234','photo-1506629905607-d9b297d4f7c7','photo-1521572163474-6864f9cf17ab','photo-1520975958225-5e7f3b9e6b3a','photo-1503342217505-b0a15ec3261c','photo-1517841905240-472988babdf9','photo-1525507119028-ed4c629a60a3','photo-1490481651871-ab68de25d43d','photo-1509631179647-0177331693ae','photo-1512436991641-6745cdb1723f','photo-1483985988355-763728e1935b','photo-1519085360753-af0119f7cbe7','photo-1524504388940-b1c1722653e1','photo-1529139574466-a303027c1d8b','photo-1515886657613-9f3515b0c78f','photo-1523398002811-999ca8dec234','photo-1506629905607-d9b297d4f7c7','photo-1521572163474-6864f9cf17ab'];
+const categories=['streetwear','minimal','graphic','streetwear','minimal'];let shown=0,filter='all';function addCards(count=20){for(let n=shown;n<Math.min(100,shown+count);n++){const cat=categories[n%categories.length],id=photos[n%photos.length],card=document.createElement('article');card.className='gallery-card';card.dataset.category=cat;const img=document.createElement('img');img.loading='lazy';img.alt='PRYNTOX clothing style inspiration '+(n+1);img.src=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=78&sig=${n}`;const label=document.createElement('span');label.textContent=['STREET CULTURE','CLEAN FORM','GRAPHIC ENERGY'][n%3];const number=document.createElement('b');number.textContent=String(n+1).padStart(2,'0');card.append(img,label,number);gallery.append(card)}shown=Math.min(100,shown+count);document.getElementById('loadMore').style.display=shown>=100?'none':'block';applyFilter()}
+function applyFilter(){document.querySelectorAll('.gallery-card').forEach(c=>c.style.display=filter==='all'||c.dataset.category===filter?'block':'none')}
+addCards(20);document.getElementById('loadMore').addEventListener('click',()=>addCards(20));document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;applyFilter()}));
+document.getElementById('orderForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());const msg=`Hello PRYNTOX! I would like to place a custom clothing order.%0A%0AName: ${encodeURIComponent(d.name)}%0AColour: ${encodeURIComponent(d.colour)}%0ASize: ${d.size}%0AMaterial: ${encodeURIComponent(d.material)}%0APrint: ${encodeURIComponent(d.print)}%0ALocation: ${encodeURIComponent(d.placement)}%0AQuantity: ${d.quantity}%0ADesign notes: ${encodeURIComponent(d.notes||'Not specified')}`;window.open('https://wa.me/94788703868?text='+msg,'_blank','noopener')});
+const menu=document.getElementById('menu');menu.addEventListener('click',()=>document.querySelector('.topbar nav').classList.toggle('open'));document.querySelectorAll('.topbar nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.topbar nav').classList.remove('open')));
+const glow=document.getElementById('glow');window.addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});const model=document.getElementById('fashionModel');window.addEventListener('pointermove',e=>{if(innerWidth>650){const x=(e.clientX/innerWidth-.5)*8,y=(e.clientY/innerHeight-.5)*-6;model.style.transform=`rotateY(${-9+x}deg) rotateX(${2+y}deg)`}});
+// Optional synthesized UI tones. Browsers only allow sound after a visitor taps the sound control.
+let audioCtx=null,soundOn=false;function tone(freq=620,duration=.09){if(!soundOn)return;audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.035,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration)}const soundBtn=document.getElementById('soundToggle');soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.querySelector('b').textContent=soundOn?'SOUND ON':'SOUND OFF';tone(760,.13)});document.querySelectorAll('a,button').forEach(el=>el.addEventListener('click',()=>tone(520,.06)));
